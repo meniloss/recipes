@@ -1,8 +1,8 @@
 {
     "recipes": {
-        "shbyjm/admin-shell": ["1.1", "1.1.1", "1.1.2", "1.1.3", "2.0"],
-        "shbyjm/lead-forwarding": ["1.0", "2.0"],
-        "shbyjm/lead-management": ["1.0"]
+        "shbyjm/admin-shell": ["1.1", "1.1.1", "1.1.2", "1.1.3", "2.0", "2.2"],
+        "shbyjm/lead-forwarding": ["1.0", "2.0", "2.1"],
+        "shbyjm/lead-management": ["1.0", "1.1"]
     },
     "branch": "main",
     "is_contrib": true,

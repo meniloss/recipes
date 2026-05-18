@@ -6,9 +6,9 @@ Private Symfony Flex recipe repository for SHbyJM packages. Automates configurat
 
 | Package | Version | Description |
 |---------|---------|-------------|
-| `shbyjm/admin-shell` | 1.1, 1.1.1, 1.1.2, 1.1.3, 2.0 | Admin shell — auth, users, dashboard, branding uploads |
-| `shbyjm/lead-forwarding` | 1.0, 2.0 | Lead forwarding via outbox pattern toward the Hub |
-| `shbyjm/lead-management` | 1.0 | CRM léger — leads, activités, rappels, session d'appel, settings |
+| `shbyjm/admin-shell` | 1.1, 1.1.1, 1.1.2, 1.1.3, 2.0, 2.2 | Admin shell — auth, users, dashboard, branding uploads. **2.2**: ships host-scoped `security.yaml`, no auto-scanned route file (host-scoped routing convention) |
+| `shbyjm/lead-forwarding` | 1.0, 2.0, 2.1 | Lead forwarding via outbox pattern toward the Hub. **2.1**: removed deprecated `alert_email`, no auto-scanned route file |
+| `shbyjm/lead-management` | 1.0, 1.1 | CRM léger — leads, activités, rappels, session d'appel, settings. **1.1**: no auto-scanned route file |
 
 ## Usage on consumer sites
 
