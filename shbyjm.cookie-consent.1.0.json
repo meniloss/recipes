@@ -1,0 +1,67 @@
+{
+    "manifests": {
+        "shbyjm/cookie-consent": {
+            "manifest": {
+                "bundles": {
+                    "Shbyjm\\CookieConsent\\ShbyjmCookieConsentBundle": ["all"]
+                },
+                "env": {
+                    "COOKIE_CONSENT_POLICY_URL": "",
+                    "COOKIE_CONSENT_POSITION": "bottom-bar",
+                    "COOKIE_CONSENT_FUNCTIONAL_ENABLED": "true",
+                    "COOKIE_CONSENT_ANALYTICS_ENABLED": "true",
+                    "COOKIE_CONSENT_MARKETING_ENABLED": "true",
+                    "COOKIE_CONSENT_LIFETIME_DAYS": "396"
+                },
+                "post-install-output": [
+                    "",
+                    "  <fg=green>shbyjm/cookie-consent</> installed.",
+                    "",
+                    "  <fg=yellow>Required steps:</>",
+                    "",
+                    "  <fg=white>1.</> Publish the bundled assets (no Node build needed):",
+                    "     <fg=cyan>php bin/console assets:install</>",
+                    "",
+                    "  <fg=white>2.</> Place the banner JUST BEFORE </body> in your host layout",
+                    "     (once per page, nowhere else):",
+                    "     <fg=cyan>{{ cookie_consent_banner() }}</>",
+                    "     Optional footer button to reopen preferences:",
+                    "     <fg=cyan>{{ cookie_consent_button() }}</>",
+                    "",
+                    "  <fg=white>3.</> Set the cookie-policy URL in <fg=yellow>.env.local</> (recommended):",
+                    "     <fg=cyan>COOKIE_CONSENT_POLICY_URL=/politique-cookies</>",
+                    "     Other knobs: COOKIE_CONSENT_POSITION (bottom-bar|bottom-left|",
+                    "     center-modal), COOKIE_CONSENT_{FUNCTIONAL,ANALYTICS,MARKETING}_ENABLED.",
+                    "",
+                    "  <fg=white>4.</> <fg=yellow>If shbyjm/admin-shell is installed</> (editable Settings page):",
+                    "     - Add the migrations path to config/packages/doctrine_migrations.yaml",
+                    "       (merge — do not overwrite existing entries):",
+                    "         <fg=cyan>'Shbyjm\\CookieConsent\\Migrations': '%kernel.project_dir%/vendor/shbyjm/cookie-consent/migrations'</>",
+                    "     - <fg=cyan>php bin/console doctrine:migrations:migrate</>",
+                    "     - Host-scoped routing: import the admin controllers into the",
+                    "       admin host route file (config/routes/hosts/admin.yaml):",
+                    "         <fg=cyan>shbyjm_cookie_consent_admin:</>",
+                    "         <fg=cyan>    resource: '../../../vendor/shbyjm/cookie-consent/Infrastructure/Admin/Controller/'</>",
+                    "         <fg=cyan>    type: attribute</>",
+                    "         <fg=cyan>    host: '%env(APP_ADMIN_HOST)%'</>",
+                    "     The Settings page then appears under /admin/parametres/ (Cookies)."
+                ]
+            },
+            "files": {
+                "config/packages/shbyjm_cookie_consent.yaml": {
+                    "contents": [
+                        "shbyjm_cookie_consent:",
+                        "    policy_url: '%env(COOKIE_CONSENT_POLICY_URL)%'",
+                        "    position: '%env(COOKIE_CONSENT_POSITION)%'",
+                        "    functional_enabled: '%env(bool:COOKIE_CONSENT_FUNCTIONAL_ENABLED)%'",
+                        "    analytics_enabled: '%env(bool:COOKIE_CONSENT_ANALYTICS_ENABLED)%'",
+                        "    marketing_enabled: '%env(bool:COOKIE_CONSENT_MARKETING_ENABLED)%'",
+                        "    lifetime_days: '%env(int:COOKIE_CONSENT_LIFETIME_DAYS)%'"
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "728cb2e22e88ae0fac19730ff75e6400e5d90200"
+        }
+    }
+}
