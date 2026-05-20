@@ -1,0 +1,165 @@
+{
+    "manifests": {
+        "shbyjm/admin-shell": {
+            "manifest": {
+                "bundles": {
+                    "Shbyjm\\AdminShell\\ShbyjmAdminShellBundle": ["all"]
+                },
+                "env": {
+                    "DEFAULT_URI": "https://your-site.example.com"
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/",
+                    "public_html/": "public_html/"
+                },
+                "gitignore": [
+                    "/public_html/uploads/admin-shell/*",
+                    "!/public_html/uploads/admin-shell/.gitkeep"
+                ],
+                "post-install-output": [
+                    "",
+                    "  <fg=green>shbyjm/admin-shell</> installed.",
+                    "",
+                    "  <fg=yellow>⚠ Configuration required:</>",
+                    "",
+                    "  <fg=white>1.</> Set <fg=yellow>DEFAULT_URI</> in <fg=yellow>.env.local</> :",
+                    "     <fg=cyan>DEFAULT_URI=https://admin.your-domain.com</>",
+                    "",
+                    "  <fg=white>2.</> Edit <fg=yellow>config/packages/shbyjm_admin_shell.yaml</> :",
+                    "     Set <fg=yellow>app_name</> to your site name.",
+                    "     (<fg=yellow>route_prefix</> defaults to <fg=cyan>/admin</> — keep it unless you",
+                    "      know why you are changing it: security.yaml access_control",
+                    "      rules below assume the <fg=cyan>/admin</> prefix.)",
+                    "",
+                    "  <fg=white>3.</> <fg=green>config/packages/security.yaml has been installed, already host-scoped</>",
+                    "     (firewalls <fg=cyan>dev</> / <fg=cyan>admin</> / <fg=cyan>main</>, provider <fg=cyan>admin_user</>,",
+                    "      form_login + logout + login_throttling, access_control).",
+                    "     It reuses <fg=yellow>APP_ADMIN_HOST</> / <fg=yellow>APP_PUBLIC_HOST</> (already defined",
+                    "     in <fg=yellow>.env</> by the SHbyJM skeleton). Put the real hosts in",
+                    "     <fg=yellow>.env.local</> :",
+                    "     <fg=cyan>APP_ADMIN_HOST=admin.your-domain.com</>",
+                    "     <fg=cyan>APP_PUBLIC_HOST=your-domain.com</>",
+                    "     <fg=yellow>Note:</> if security.yaml already existed it was NOT overwritten —",
+                    "     merge the admin firewall / provider / access_control by hand.",
+                    "",
+                    "  <fg=white>4.</> <fg=yellow>Routes are NOT auto-registered</> (host-scoped routing convention —",
+                    "     the package controllers are services; no file is scaffolded into the",
+                    "     auto-scanned config/routes/). Import them into the admin host file",
+                    "     <fg=yellow>config/routes/hosts/admin.yaml</> :",
+                    "",
+                    "     <fg=cyan>shbyjm_admin_shell:</>",
+                    "     <fg=cyan>    resource: '@ShbyjmAdminShellBundle/Resources/config/routes.php'</>",
+                    "",
+                    "  <fg=white>5.</> Ensure <fg=yellow>MAILER_DSN</> is configured in <fg=yellow>.env.local</> :",
+                    "     Required for password reset and invitation emails.",
+                    "",
+                    "  <fg=white>6.</> Run database migrations:",
+                    "     <fg=cyan>php bin/console doctrine:migrations:migrate</>",
+                    "     <fg=green>Note:</> the migrations namespace is auto-declared by the bundle via",
+                    "     prependExtension() — no need to edit config/packages/doctrine_migrations.yaml.",
+                    "",
+                    "  <fg=white>7.</> Install cron jobs (server crontab — see package README for the full",
+                    "     prod-ready entries with --quiet --no-debug and log redirection):",
+                    "     <fg=cyan>*/5 * * * * php bin/console messenger:consume async --limit=50 --time-limit=240 --env=prod</>",
+                    "     <fg=cyan>0 3 * * * php bin/console symfonycasts:reset-password:remove-expired --env=prod</>"
+                ]
+            },
+            "files": {
+                "config/packages/shbyjm_admin_shell.yaml": {
+                    "contents": [
+                        "shbyjm_admin_shell:",
+                        "    app_name: 'My Site'",
+                        "    default_uri: '%env(DEFAULT_URI)%'",
+                        "    upload_dir: '%kernel.project_dir%/../public_html/uploads/admin-shell'",
+                        "    upload_web_prefix: '/uploads/admin-shell'",
+                        "    route_prefix: '/admin'"
+                    ],
+                    "executable": false
+                },
+                "config/packages/security.yaml": {
+                    "contents": [
+                        "security:",
+                        "    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords",
+                        "    password_hashers:",
+                        "        Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface: 'auto'",
+                        "",
+                        "    role_hierarchy:",
+                        "        ROLE_SUPER_ADMIN: [ROLE_ADMIN]",
+                        "",
+                        "    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider",
+                        "    providers:",
+                        "        admin_user:",
+                        "            id: Shbyjm\\AdminShell\\Infrastructure\\Security\\AdminUserProvider",
+                        "",
+                        "    firewalls:",
+                        "        dev:",
+                        "            # Dev tools and static assets are always allowed.",
+                        "            pattern: ^/(_profiler|_wdt|assets|build)/",
+                        "            security: false",
+                        "",
+                        "        # Back-office — actif UNIQUEMENT sur le sous-domaine admin.",
+                        "        # route_prefix vaut '/admin' -> /admin/login, /admin/setup, ...",
+                        "        admin:",
+                        "            host: '%env(APP_ADMIN_HOST)%'",
+                        "            pattern: ^/",
+                        "            lazy: true",
+                        "            provider: admin_user",
+                        "            user_checker: Shbyjm\\AdminShell\\Infrastructure\\Security\\AdminUserChecker",
+                        "            form_login:",
+                        "                login_path: identity_login",
+                        "                check_path: identity_login",
+                        "                default_target_path: admin_dashboard",
+                        "                username_parameter: _username",
+                        "                password_parameter: _password",
+                        "                enable_csrf: true",
+                        "            logout:",
+                        "                path: identity_logout",
+                        "                target: identity_login",
+                        "            login_throttling:",
+                        "                max_attempts: 5",
+                        "                interval: '15 minutes'",
+                        "",
+                        "        # Site public (domaine principal) — pas d'authentification.",
+                        "        main:",
+                        "            host: '%env(APP_PUBLIC_HOST)%'",
+                        "            lazy: true",
+                        "",
+                        "    # Note: seule la *première* règle qui matche est appliquée.",
+                        "    # Toutes les règles ci-dessous sont contraintes au host admin :",
+                        "    # le site public (domaine principal) n'est jamais impacté.",
+                        "    access_control:",
+                        "        - { path: ^/admin/setup$,            host: '%env(APP_ADMIN_HOST)%', roles: PUBLIC_ACCESS }",
+                        "        - { path: ^/admin/login$,            host: '%env(APP_ADMIN_HOST)%', roles: PUBLIC_ACCESS }",
+                        "        - { path: ^/admin/reset-password,    host: '%env(APP_ADMIN_HOST)%', roles: PUBLIC_ACCESS }",
+                        "        - { path: ^/admin/invitation/accept, host: '%env(APP_ADMIN_HOST)%', roles: PUBLIC_ACCESS }",
+                        "        - { path: ^/admin,                   host: '%env(APP_ADMIN_HOST)%', roles: ROLE_ADMIN }",
+                        "",
+                        "when@test:",
+                        "    security:",
+                        "        password_hashers:",
+                        "            # Hash moins coûteux en test (vitesse de la suite).",
+                        "            Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface:",
+                        "                algorithm: auto",
+                        "                cost: 4",
+                        "                time_cost: 3",
+                        "                memory_cost: 10"
+                    ],
+                    "executable": false
+                },
+                "config/packages/reset_password.yaml": {
+                    "contents": [
+                        "symfonycasts_reset_password:",
+                        "    request_password_repository: Shbyjm\\AdminShell\\Infrastructure\\Persistence\\Doctrine\\Repository\\DoctrineResetPasswordRequestRepository",
+                        "    lifetime: 86400"
+                    ],
+                    "executable": false
+                },
+                "public_html/uploads/admin-shell/.gitkeep": {
+                    "contents": [],
+                    "executable": false
+                }
+            },
+            "ref": "40f3c43997854fa331c93e12591acb1bb7e90012"
+        }
+    }
+}
