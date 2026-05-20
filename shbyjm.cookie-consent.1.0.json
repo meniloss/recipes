@@ -13,6 +13,9 @@
                     "COOKIE_CONSENT_MARKETING_ENABLED": "true",
                     "COOKIE_CONSENT_LIFETIME_DAYS": "396"
                 },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                },
                 "post-install-output": [
                     "",
                     "  <fg=green>shbyjm/cookie-consent</> installed.",
@@ -39,11 +42,12 @@
                     "         <fg=cyan>'Shbyjm\\CookieConsent\\Migrations': '%kernel.project_dir%/vendor/shbyjm/cookie-consent/migrations'</>",
                     "     - <fg=cyan>php bin/console doctrine:migrations:migrate</>",
                     "     - Host-scoped routing: import the admin controllers into the",
-                    "       admin host route file (config/routes/hosts/admin.yaml):",
+                    "       admin host route file (config/routes/hosts/admin.yaml).",
+                    "       <fg=yellow>Do NOT add `host:` inline</> — the host is applied by the parent",
+                    "       import (SHbyJM host-scoped routing convention):",
                     "         <fg=cyan>shbyjm_cookie_consent_admin:</>",
                     "         <fg=cyan>    resource: '../../../vendor/shbyjm/cookie-consent/Infrastructure/Admin/Controller/'</>",
                     "         <fg=cyan>    type: attribute</>",
-                    "         <fg=cyan>    host: '%env(APP_ADMIN_HOST)%'</>",
                     "     The Settings page then appears under /admin/parametres/ (Cookies)."
                 ]
             },
@@ -61,7 +65,7 @@
                     "executable": false
                 }
             },
-            "ref": "728cb2e22e88ae0fac19730ff75e6400e5d90200"
+            "ref": "d7ff58051bcc8499e655e9b1c27a6a6b458e6a1a"
         }
     }
 }
