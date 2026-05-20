@@ -61,7 +61,12 @@
                     "     <fg=cyan>        'Shbyjm\\AdminShell\\Migrations': '%kernel.project_dir%/vendor/shbyjm/admin-shell/migrations'</>",
                     "",
                     "  <fg=white>7.</> Run database migrations:",
-                    "     <fg=cyan>php bin/console doctrine:migrations:migrate</>"
+                    "     <fg=cyan>php bin/console doctrine:migrations:migrate</>",
+                    "",
+                    "  <fg=white>8.</> Install cron jobs (server crontab — see package README for the full",
+                    "     prod-ready entries with --quiet --no-debug and log redirection):",
+                    "     <fg=cyan>*/5 * * * * php bin/console messenger:consume async --limit=50 --time-limit=240 --env=prod</>",
+                    "     <fg=cyan>0 3 * * * php bin/console symfonycasts:reset-password:remove-expired --env=prod</>"
                 ]
             },
             "files": {
@@ -159,7 +164,7 @@
                     "executable": false
                 }
             },
-            "ref": "e526ffe1f783cf5c1cef5a99fa9d91b72310acfd"
+            "ref": "d6993b7dc39239efe650841dadb9559b2ba8a05b"
         }
     }
 }

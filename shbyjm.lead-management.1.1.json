@@ -48,7 +48,13 @@
                     "    - Ensure webhook access is open in <fg=yellow>config/packages/security.yaml</>",
                     "      access_control (constrained to the public host) :",
                     "        <fg=cyan>- { path: ^/shbyjm/webhook/, host: '%env(APP_PUBLIC_HOST)%', roles: PUBLIC_ACCESS }</>",
-                    "      (already done if shbyjm/lead-forwarding is installed)"
+                    "      (already done if shbyjm/lead-forwarding is installed)",
+                    "    - Install cron jobs (server crontab — see package README for the full",
+                    "      prod-ready entries with --quiet --no-debug and log redirection):",
+                    "        <fg=cyan>0 3 * * * php bin/console lead-management:purge-processed-events --env=prod</>",
+                    "        <fg=cyan>* * * * * php bin/console messenger:consume async --limit=50 --time-limit=55 --env=prod</>",
+                    "      <fg=yellow>Note:</> if shbyjm/lead-forwarding is also installed, keep only one",
+                    "      messenger:consume entry — the every-minute (--time-limit=55) covers both."
                 ]
             },
             "files": {
@@ -63,7 +69,7 @@
                     "executable": false
                 }
             },
-            "ref": "f189fe79f8267de6c4663f38bf85cec26d34eadf"
+            "ref": "21dd99a8b4a05e993eaae9535be13491677028c1"
         }
     }
 }
