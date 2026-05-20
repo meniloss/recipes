@@ -1,0 +1,75 @@
+{
+    "manifests": {
+        "shbyjm/lead-forwarding": {
+            "manifest": {
+                "bundles": {
+                    "Shbyjm\\LeadForwarding\\ShbyjmLeadForwardingBundle": ["all"]
+                },
+                "env": {
+                    "HUB_API_URL": "https://hub.shbyjm.be",
+                    "LEAD_FORWARDING_HUB_API_KEY": "change_me_hub_api_key",
+                    "LEAD_FORWARDING_HUB_WEBHOOK_SECRET": "change_me_webhook_secret",
+                    "MAILER_SENDER": "noreply@example.com"
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                },
+                "post-install-output": [
+                    "",
+                    "  <fg=green>shbyjm/lead-forwarding</> installed.",
+                    "",
+                    "  <fg=yellow>⚠ Configuration required before cache:clear can pass:</>",
+                    "",
+                    "  Set the following variables in <fg=yellow>.env.local</> :",
+                    "    <fg=yellow>LEAD_FORWARDING_HUB_API_KEY</>       API key (request from Hub admin)",
+                    "    <fg=yellow>LEAD_FORWARDING_HUB_WEBHOOK_SECRET</>  HMAC secret (coordinate with Hub admin)",
+                    "    <fg=yellow>MAILER_SENDER</>                      Sender email for alert notifications",
+                    "    <fg=yellow>HUB_API_URL</>                        Hub base URL (default: https://hub.shbyjm.be)",
+                    "",
+                    "  <fg=yellow>Alert recipients</> are no longer configured via env (the deprecated",
+                    "  <fg=yellow>alert_email</> config key was removed in v2.1). Manage recipients after",
+                    "  migration via the console command:",
+                    "    <fg=cyan>php bin/console lead-forwarding:set-alert-recipients a@x.com b@y.com</>",
+                    "  or, if <fg=yellow>shbyjm/admin-shell</> is installed, in the admin Settings page.",
+                    "",
+                    "  Other required steps:",
+                    "    - Ensure <fg=yellow>shbyjm/admin-shell</> is installed (provides command.bus + async.bus)",
+                    "    - Run <fg=yellow>php bin/console doctrine:migrations:migrate</>",
+                    "      <fg=green>Note:</> the migrations namespace is auto-declared by the bundle via",
+                    "      prependExtension() — no need to edit config/packages/doctrine_migrations.yaml.",
+                    "    - <fg=yellow>Routes are NOT auto-registered</> (host-scoped routing convention —",
+                    "      no file is scaffolded into the auto-scanned config/routes/).",
+                    "      Import the package controllers into the host route files:",
+                    "        <fg=cyan># config/routes/hosts/public.yaml  (webhook — public domain)</>",
+                    "        <fg=cyan>shbyjm_lead_forwarding_webhook:</>",
+                    "        <fg=cyan>    resource: '../../../vendor/shbyjm/lead-forwarding/Infrastructure/Http/Controller/'</>",
+                    "        <fg=cyan>    type: attribute</>",
+                    "      If <fg=yellow>shbyjm/admin-shell</> is installed, also import the admin UI into",
+                    "      config/routes/hosts/admin.yaml (see the package README):",
+                    "        <fg=cyan>shbyjm_lead_forwarding_admin:</>",
+                    "        <fg=cyan>    resource: '../../../vendor/shbyjm/lead-forwarding/Infrastructure/Admin/Controller/'</>",
+                    "        <fg=cyan>    type: attribute</>",
+                    "    - Open webhook access in <fg=yellow>config/packages/security.yaml</> access_control",
+                    "      (constrained to the public host) :",
+                    "        <fg=cyan>- { path: ^/shbyjm/webhook/, host: '%env(APP_PUBLIC_HOST)%', roles: PUBLIC_ACCESS }</>",
+                    "    - Set up cron jobs:",
+                    "        <fg=cyan>* * * * * php bin/console lead-forwarding:send-pending --env=prod</>",
+                    "        <fg=cyan>*/5 * * * * php bin/console messenger:consume async --limit=50 --time-limit=240 --env=prod</>"
+                ]
+            },
+            "files": {
+                "config/packages/shbyjm_lead_forwarding.yaml": {
+                    "contents": [
+                        "shbyjm_lead_forwarding:",
+                        "    hub_api_url: '%env(HUB_API_URL)%'",
+                        "    hub_api_key: '%env(LEAD_FORWARDING_HUB_API_KEY)%'",
+                        "    hub_webhook_secret: '%env(LEAD_FORWARDING_HUB_WEBHOOK_SECRET)%'",
+                        "    sender_email: '%env(MAILER_SENDER)%'"
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "64ac3d56b48d154c9265adaae8e026ec33434749"
+        }
+    }
+}
