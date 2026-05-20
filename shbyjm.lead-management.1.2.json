@@ -1,0 +1,74 @@
+{
+    "manifests": {
+        "shbyjm/lead-management": {
+            "manifest": {
+                "bundles": {
+                    "Shbyjm\\LeadManagement\\ShbyjmLeadManagementBundle": ["all"]
+                },
+                "env": {
+                    "HUB_API_URL": "https://hub.shbyjm.be",
+                    "HUB_LEAD_MANAGEMENT_API_KEY": "change_me_hub_api_key",
+                    "HUB_LEAD_MANAGEMENT_WEBHOOK_SECRET": "change_me_webhook_secret"
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                },
+                "post-install-output": [
+                    "",
+                    "  <fg=green>shbyjm/lead-management</> installed.",
+                    "",
+                    "  <fg=yellow>⚠ Prerequisites:</>",
+                    "    - <fg=yellow>shbyjm/admin-shell</> must be installed (provides command.bus, async.bus, security, dashboard)",
+                    "    - <fg=yellow>MAILER_DSN</> must be configured (used for new-lead notifications)",
+                    "",
+                    "  <fg=yellow>⚠ Configuration required:</>",
+                    "",
+                    "  Set the following variables in <fg=yellow>.env.local</> :",
+                    "    <fg=yellow>HUB_LEAD_MANAGEMENT_API_KEY</>         API key for Hub reconciliation",
+                    "    <fg=yellow>HUB_LEAD_MANAGEMENT_WEBHOOK_SECRET</>  HMAC secret for webhook signature verification",
+                    "    <fg=yellow>HUB_API_URL</>                         Hub base URL (default: https://hub.shbyjm.be)",
+                    "    <fg=yellow>MAILER_SENDER</>                       Sender email for notifications (already set by admin-shell)",
+                    "",
+                    "  Other required steps:",
+                    "    - Run <fg=yellow>php bin/console doctrine:migrations:migrate</>",
+                    "      <fg=green>Note:</> the migrations namespace is auto-declared by the bundle via",
+                    "      prependExtension() — no need to edit config/packages/doctrine_migrations.yaml.",
+                    "    - <fg=yellow>Routes are NOT auto-registered</> (host-scoped routing convention —",
+                    "      no file is scaffolded into the auto-scanned config/routes/).",
+                    "      Import the package controllers into the host route files:",
+                    "        <fg=cyan># config/routes/hosts/public.yaml  (webhook — public domain)</>",
+                    "        <fg=cyan>shbyjm_lead_management_webhook:</>",
+                    "        <fg=cyan>    resource: '../../../vendor/shbyjm/lead-management/Infrastructure/Http/Controller/Webhook/'</>",
+                    "        <fg=cyan>    type: attribute</>",
+                    "        <fg=cyan># config/routes/hosts/admin.yaml  (admin UI — admin sub-domain)</>",
+                    "        <fg=cyan>shbyjm_lead_management_admin:</>",
+                    "        <fg=cyan>    resource: '../../../vendor/shbyjm/lead-management/Infrastructure/Http/Controller/Admin/'</>",
+                    "        <fg=cyan>    type: attribute</>",
+                    "    - Ensure webhook access is open in <fg=yellow>config/packages/security.yaml</>",
+                    "      access_control (constrained to the public host) :",
+                    "        <fg=cyan>- { path: ^/shbyjm/webhook/, host: '%env(APP_PUBLIC_HOST)%', roles: PUBLIC_ACCESS }</>",
+                    "      (already done if shbyjm/lead-forwarding is installed)",
+                    "    - Install cron jobs (server crontab — see package README for the full",
+                    "      prod-ready entries with --quiet --no-debug and log redirection):",
+                    "        <fg=cyan>0 3 * * * php bin/console lead-management:purge-processed-events --env=prod</>",
+                    "        <fg=cyan>* * * * * php bin/console messenger:consume async --limit=50 --time-limit=55 --env=prod</>",
+                    "      <fg=yellow>Note:</> if shbyjm/lead-forwarding is also installed, keep only one",
+                    "      messenger:consume entry — the every-minute (--time-limit=55) covers both."
+                ]
+            },
+            "files": {
+                "config/packages/shbyjm_lead_management.yaml": {
+                    "contents": [
+                        "shbyjm_lead_management:",
+                        "    hub_api_url: '%env(string:HUB_API_URL)%'",
+                        "    hub_api_key: '%env(string:HUB_LEAD_MANAGEMENT_API_KEY)%'",
+                        "    hub_webhook_secret: '%env(string:HUB_LEAD_MANAGEMENT_WEBHOOK_SECRET)%'",
+                        "    sender_email: '%env(string:MAILER_SENDER)%'"
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "ce83568ac3908aa783d45ce7e325208abf245ea5"
+        }
+    }
+}
