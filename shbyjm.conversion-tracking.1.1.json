@@ -1,0 +1,100 @@
+{
+    "manifests": {
+        "shbyjm/conversion-tracking": {
+            "manifest": {
+                "bundles": {
+                    "Shbyjm\\ConversionTracking\\ShbyjmConversionTrackingBundle": ["all"]
+                },
+                "env": {
+                    "META_PIXEL_ID": "change_me_pixel_id",
+                    "META_PIXEL_ENABLED": "false",
+                    "META_CAPI_ACCESS_TOKEN": "change_me_capi_token",
+                    "META_CAPI_ENABLED": "false",
+                    "META_CAPI_DATASET_ID": "",
+                    "META_CAPI_TEST_EVENT_CODE": "",
+                    "META_GRAPH_API_VERSION": "v21.0",
+                    "GA4_MEASUREMENT_ID": "",
+                    "GA4_ENABLED": "false"
+                },
+                "copy-from-recipe": {
+                    "config/": "%CONFIG_DIR%/"
+                },
+                "post-install-output": [
+                    "",
+                    "  <fg=green>shbyjm/conversion-tracking</> installed.",
+                    "",
+                    "  <fg=yellow>Configuration:</>",
+                    "    Set in <fg=yellow>.env.local</> :",
+                    "      <fg=yellow>META_PIXEL_ID</>, <fg=yellow>META_PIXEL_ENABLED</>",
+                    "      <fg=yellow>META_CAPI_ACCESS_TOKEN</> (token — .env ONLY, never in DB)",
+                    "      <fg=yellow>META_CAPI_ENABLED</>, <fg=yellow>META_CAPI_DATASET_ID</> (optional, falls back to Pixel ID)",
+                    "      <fg=yellow>META_CAPI_TEST_EVENT_CODE</> (optional), <fg=yellow>META_GRAPH_API_VERSION</> (default v21.0)",
+                    "      <fg=yellow>GA4_MEASUREMENT_ID</>, <fg=yellow>GA4_ENABLED</>",
+                    "",
+                    "  Required steps:",
+                    "    - Ensure <fg=yellow>shbyjm/admin-shell</> is installed (provides command.bus + async.bus)",
+                    "    - <fg=cyan>php bin/console assets:install</>  (publishes meta-pixel.js / ga4.js)",
+                    "    - Add the browser bootstrap in your layout <head>:",
+                    "        <fg=cyan>{{ conversion_pixel_attributes() }}</>",
+                    "    - Provision the dedicated worker (retry 5×3):",
+                    "        <fg=cyan>* * * * * php bin/console messenger:consume conversion_tracking --time-limit=240 --env=prod</>",
+                    "",
+                    "  Only if <fg=yellow>shbyjm/admin-shell</> is installed:",
+                    "    - <fg=cyan>php bin/console doctrine:migrations:migrate</>",
+                    "      <fg=green>Note:</> the migrations namespace is auto-declared by the bundle via",
+                    "      prependExtension() — no need to edit config/packages/doctrine_migrations.yaml.",
+                    "    - Import the admin controller into config/routes/hosts/admin.yaml:",
+                    "        <fg=cyan>shbyjm_conversion_tracking_admin:</>",
+                    "        <fg=cyan>    resource: '../../../vendor/shbyjm/conversion-tracking/Infrastructure/Admin/Controller/'</>",
+                    "        <fg=cyan>    type: attribute</>"
+                ]
+            },
+            "files": {
+                "config/packages/shbyjm_conversion_tracking.yaml": {
+                    "contents": [
+                        "shbyjm_conversion_tracking:",
+                        "    meta:",
+                        "        pixel_id: '%env(META_PIXEL_ID)%'",
+                        "        pixel_enabled: '%env(bool:META_PIXEL_ENABLED)%'",
+                        "        capi:",
+                        "            enabled: '%env(bool:META_CAPI_ENABLED)%'",
+                        "            access_token: '%env(META_CAPI_ACCESS_TOKEN)%'",
+                        "            dataset_id: '%env(META_CAPI_DATASET_ID)%'",
+                        "            test_event_code: '%env(META_CAPI_TEST_EVENT_CODE)%'",
+                        "            graph_api_version: '%env(META_GRAPH_API_VERSION)%'",
+                        "    ga4:",
+                        "        measurement_id: '%env(GA4_MEASUREMENT_ID)%'",
+                        "        enabled: '%env(bool:GA4_ENABLED)%'"
+                    ],
+                    "executable": false
+                },
+                "config/packages/conversion_tracking_messenger.yaml": {
+                    "contents": [
+                        "# Dedicated async transport for Meta CAPI (retry 5×3).",
+                        "# Merges with the messenger config provided by shbyjm/admin-shell.",
+                        "framework:",
+                        "    messenger:",
+                        "        transports:",
+                        "            conversion_tracking:",
+                        "                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'",
+                        "                options:",
+                        "                    queue_name: conversion_tracking",
+                        "                retry_strategy:",
+                        "                    max_retries: 5",
+                        "                    multiplier: 3",
+                        "        routing:",
+                        "            Shbyjm\\ConversionTracking\\Application\\Message\\SendServerConversion: conversion_tracking",
+                        "",
+                        "when@test:",
+                        "    framework:",
+                        "        messenger:",
+                        "            transports:",
+                        "                conversion_tracking: 'in-memory://'"
+                    ],
+                    "executable": false
+                }
+            },
+            "ref": "09db3cd96f7fee22501ccadc5cd2b238f73d893e"
+        }
+    }
+}
