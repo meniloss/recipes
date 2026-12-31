@@ -12,7 +12,7 @@
                     "META_CAPI_ENABLED": "false",
                     "META_CAPI_DATASET_ID": "",
                     "META_CAPI_TEST_EVENT_CODE": "",
-                    "META_GRAPH_API_VERSION": "v21.0",
+                    "META_GRAPH_API_VERSION": "v25.0",
                     "GA4_MEASUREMENT_ID": "",
                     "GA4_ENABLED": "false"
                 },
@@ -28,7 +28,7 @@
                     "      <fg=yellow>META_PIXEL_ID</>, <fg=yellow>META_PIXEL_ENABLED</>",
                     "      <fg=yellow>META_CAPI_ACCESS_TOKEN</> (token — .env ONLY, never in DB)",
                     "      <fg=yellow>META_CAPI_ENABLED</>, <fg=yellow>META_CAPI_DATASET_ID</> (optional, falls back to Pixel ID)",
-                    "      <fg=yellow>META_CAPI_TEST_EVENT_CODE</> (optional), <fg=yellow>META_GRAPH_API_VERSION</> (default v21.0)",
+                    "      <fg=yellow>META_CAPI_TEST_EVENT_CODE</> (optional), <fg=yellow>META_GRAPH_API_VERSION</> (default v25.0)",
                     "      <fg=yellow>GA4_MEASUREMENT_ID</>, <fg=yellow>GA4_ENABLED</>",
                     "",
                     "  Required steps:",
@@ -94,7 +94,7 @@
                     "executable": false
                 }
             },
-            "ref": "09db3cd96f7fee22501ccadc5cd2b238f73d893e"
+            "ref": "ee7c3bba4898fbe18013b6f5ce8c4aa277ea9b8c"
         }
     }
 }
